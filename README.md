@@ -1,33 +1,39 @@
 # Extracción y Almacenamiento Seguro de Datos vía API
 
-## Descripción del proyecto
+## 1. Descripción del proyecto
 
-Este proyecto permite realizar la extracción de datos desde una API pública mediante Python, procesar la información obtenida y almacenarla en formato JSON.
+Este proyecto consiste en desarrollar un proceso de extracción de datos desde una API pública utilizando Python.
 
-Se implementa un proceso ETL básico (Extract, Transform, Load), incorporando manejo de errores y configuración mediante variables de entorno.
+Se implementa un flujo ETL (Extract, Transform, Load) que permite obtener información, validar su estructura, seleccionar los campos relevantes y almacenar los resultados en formatos JSON y CSV.
 
-## API utilizada
+El objetivo es aplicar buenas prácticas de programación, manejo de errores, configuración mediante variables de entorno y almacenamiento estructurado de datos.
+
+## 2. API utilizada
 
 - **API:** JSONPlaceholder
 - **Endpoint:** https://jsonplaceholder.typicode.com/posts
-- **Tipo de datos:** Publicaciones (posts)
+- **Método HTTP:** GET
+- **Tipo de información:** Publicaciones (posts)
 - **Registros obtenidos:** 100
 
-## Tecnologías utilizadas
+## 3. Tecnologías utilizadas
 
 - Python 3
-- Requests
-- Python-dotenv
-- JSON
-- Git y GitHub
+- Requests: solicitudes HTTP a la API.
+- Python-dotenv: gestión de variables de entorno.
+- JSON: almacenamiento de datos estructurados.
+- CSV: almacenamiento tabular.
+- Pathlib: administración de rutas.
+- Git y GitHub: control de versiones y publicación.
 
-## Estructura del proyecto
+## 4. Estructura del proyecto
 
 ```text
 Extraccion-Datos-API/
 │
 ├── data/
-│   └── data_extracted.json
+│   ├── data_extracted.json
+│   └── data_extracted.csv
 │
 ├── .env
 ├── .env.example
@@ -37,58 +43,125 @@ Extraccion-Datos-API/
 └── README.md
 ```
 
-## Instalación
+## 5. Instalación y configuración
 
-1. Clonar el repositorio:
+### Clonar el repositorio
 
 ```bash
 git clone https://github.com/Chanty77/Extraccion-Datos-API.git
 ```
 
-2. Instalar las dependencias:
+### Instalar dependencias
 
 ```bash
 py -m pip install -r requirements.txt
 ```
 
-3. Crear un archivo `.env` a partir de `.env.example` y configurar la variable:
+### Configurar variables de entorno
+
+Crear un archivo `.env` en la raíz del proyecto con el siguiente contenido:
 
 ```text
 API_URL=https://jsonplaceholder.typicode.com/posts
 ```
 
-## Ejecución
+Se incluye `.env.example` como plantilla de configuración.
 
-Ejecutar el siguiente comando:
+## 6. Proceso de extracción y transformación
+
+El script `extraer_datos.py` ejecuta las siguientes etapas:
+
+1. Carga la configuración desde el archivo `.env`.
+2. Realiza una solicitud HTTP GET a la API.
+3. Verifica el estado de la respuesta.
+4. Convierte la respuesta a formato JSON.
+5. Valida la estructura y los tipos de datos recibidos.
+6. Selecciona los campos `userId`, `id` y `title`.
+7. Limpia espacios innecesarios en los títulos.
+8. Guarda los resultados en JSON y CSV.
+
+## 7. Validaciones y manejo de errores
+
+Se incorporan controles para verificar:
+
+- Que la respuesta sea una lista.
+- Que la lista no esté vacía.
+- Que cada registro sea un objeto JSON.
+- Que existan los campos `userId`, `id` y `title`.
+- Que `userId` e `id` sean números enteros.
+- Que `title` sea una cadena de texto no vacía.
+- Que la solicitud HTTP se complete correctamente.
+
+También se utiliza un tiempo máximo de espera de 10 segundos para evitar solicitudes indefinidas.
+
+## 8. Decisiones técnicas
+
+### Selección de API pública
+
+Se eligió JSONPlaceholder por ser una API pública y gratuita, que permite practicar solicitudes HTTP sin necesidad de autenticación ni claves privadas.
+
+### Uso de variables de entorno
+
+La dirección de la API se almacena en `.env`, evitando incluir configuraciones directamente en el código.
+
+El archivo `.env` se excluye del repositorio mediante `.gitignore`, mientras que `.env.example` permite reproducir la configuración.
+
+### Validación previa al almacenamiento
+
+Se decidió validar todos los registros antes de generar los archivos de salida. De esta manera, se evita guardar información que no cumpla con la estructura esperada.
+
+### Selección de campos
+
+Se conservaron únicamente `userId`, `id` y `title` para generar una estructura más simple y enfocada en los datos requeridos.
+
+### Exportación en dos formatos
+
+Se eligieron JSON y CSV porque permiten distintos usos posteriores:
+
+- JSON: conserva una estructura flexible y facilita el intercambio de datos.
+- CSV: permite analizar la información en Excel, Power BI y Pandas.
+
+### Uso de UTF-8 con BOM en CSV
+
+Se utiliza `utf-8-sig` para mejorar la compatibilidad del archivo CSV con aplicaciones como Microsoft Excel, especialmente al trabajar con caracteres especiales.
+
+## 9. Ejecución
+
+Desde la terminal, ejecutar:
 
 ```bash
 py extraer_datos.py
 ```
 
-El script realiza la conexión con la API, obtiene los registros, selecciona los campos necesarios y genera el archivo:
+La ejecución genera automáticamente:
 
-`data/data_extracted.json`
+- `data/data_extracted.json`
+- `data/data_extracted.csv`
 
-## Manejo de errores
+## 10. Resultado obtenido
 
-El proyecto contempla:
+La ejecución del proceso fue exitosa:
 
-- Errores de conexión HTTP.
-- Tiempo de espera de la solicitud.
-- Respuestas HTTP incorrectas.
-- Errores durante el procesamiento de los datos.
-- Validación de la variable de entorno API_URL.
+- 100 registros obtenidos.
+- Estructura validada.
+- Campos seleccionados y transformados.
+- Archivo JSON generado.
+- Archivo CSV generado.
 
-## Seguridad
+## 11. Seguridad
 
-Las variables de configuración se almacenan en `.env`, excluido del repositorio mediante `.gitignore`.
+El proyecto utiliza `.env` para administrar la configuración y `.gitignore` para evitar publicar archivos privados, temporales o innecesarios.
 
-Se incluye `.env.example` como plantilla para facilitar la configuración del proyecto.
+No se requieren credenciales ni claves de API para utilizar JSONPlaceholder.
 
-## Resultado
+## 12. Posibles mejoras futuras
 
-La ejecución fue exitosa, obteniendo 100 registros de la API y almacenándolos en formato JSON.
+- Incorporar registros de ejecución (logging).
+- Agregar pruebas automatizadas.
+- Implementar validaciones más avanzadas.
+- Incorporar almacenamiento en una base de datos.
+- Automatizar la ejecución periódica de la extracción.
 
 ## Autor
 
-Proyecto desarrollado como práctica de extracción y almacenamiento seguro de datos mediante API.
+Proyecto desarrollado como práctica de extracción, validación y almacenamiento seguro de datos mediante API.
